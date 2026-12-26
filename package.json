@@ -1,0 +1,28 @@
+{
+  "name": "novaskill-sales-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "compile": "tsc",
+    "predev": "npm run compile",
+    "pretest": "npm run compile",
+    "dev": "node scripts/serve.mjs",
+    "build": "npm run compile && node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs dist",
+    "test": "node --test tests/model.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:accessibility": "node tests/accessibility.mjs",
+    "test:visual": "node tests/capture.mjs final"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "playwright": "1.64.1",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.8",
+    "lucide": "^0.468.0"
+  }
+}

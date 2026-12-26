@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaSkill — Sales Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+    :root {
+      --bg-page: #F7F8FA;
+      --bg-panel: #FFFFFF;
+      --bg-subtle: #F8F9FC;
+      --bg-hover: #F3F5F9;
+      --ink-primary: #17191F;
+      --ink-control: #3C4250;
+      --ink-secondary: #667085;
+      --ink-muted: #8B93A5;
+      --border: #E8EBF0;
+      --border-strong: #DFE3EA;
+      --border-hover: #B5BAC7;
+
+      --royal: #4169F6;
+      --sky: #6CC8FF;
+      --cyan: #48D5E8;
+      --lime: #CAEF49;
+      --orange: #FF995C;
+      --lavender: #B5A5FF;
+
+      --ok-bg: #E6F6EC;
+      --ok-ink: #187640;
+      --warn-bg: #FEF3F3;
+      --warn-ink: #D94848;
+      --info-bg: #EEF3FF;
+      --info-ink: #3154D1;
+
+      --gridline: #E4E9F5;
+      --axis-ink: #8EA6F0;
+      --shadow-panel: 0 12px 32px rgba(23, 25, 31, 0.04);
+      --shadow-rail: 0 8px 24px rgba(23, 25, 31, 0.04);
+      --shadow-tip: 0 10px 28px rgba(23, 25, 31, 0.10);
+
+      --radius-panel: 20px;
+      --radius-card: 20px;
+      --radius-sm: 10px;
+      --radius-xs: 8px;
+      --rail-w: 80px;
+      --header-h: 68px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #101216;
+      --bg-panel: #191C22;
+      --bg-subtle: #222630;
+      --bg-hover: #282D39;
+      --ink-primary: #F3F5F9;
+      --ink-control: #D4DAE6;
+      --ink-secondary: #9AA3B5;
+      --ink-muted: #768096;
+      --border: #2A2F3C;
+      --border-strong: #343B4B;
+      --border-hover: #4C556A;
+
+      --royal: #5A7FFF;
+      --sky: #74CEFF;
+      --cyan: #52DEF0;
+      --lime: #D2F558;
+      --orange: #FFA46B;
+      --lavender: #C1B3FF;
+
+      --ok-bg: rgba(31, 138, 76, 0.18);
+      --ok-ink: #57D68D;
+      --warn-bg: rgba(217, 72, 72, 0.18);
+      --warn-ink: #FF7B7B;
+      --info-bg: rgba(90, 127, 255, 0.18);
+      --info-ink: #8DA8FF;
+
+      --gridline: #2B3140;
+      --axis-ink: #7F96E8;
+      --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow-rail: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-tip: 0 12px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Sticky 80px Icon Rail */
+    .rail {
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      width: var(--rail-w);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow-rail);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 10px;
+      z-index: 40;
+    }
+
+    .rail-brand {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      text-decoration: none;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .rail-bottom {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .rail-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .rail-btn:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .rail-btn:active { transform: translateY(1px); }
+
+    .rail-btn.active {
+      background: var(--info-bg);
+      color: var(--royal);
+      border-color: rgba(65, 105, 246, 0.22);
+    }
+
+    .rail-btn:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--royal);
+      outline-offset: 2px;
+    }
+
+    .rail-tip {
+      position: absolute;
+      left: calc(100% + 12px);
+      top: 50%;
+      transform: translateY(-50%) translateX(-4px);
+      background: var(--ink-primary);
+      color: var(--bg-panel);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 140ms ease, transform 140ms ease;
+      z-index: 60;
+    }
+
+    .rail-btn:hover .rail-tip,
+    .rail-btn:focus-visible .rail-tip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* Main Workspace Frame */
+    .shell {
+      padding: 20px 24px 32px calc(var(--rail-w) + 40px);
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .report-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+    }
+
+    /* Header 68px */
+    .topbar {
+      min-height: var(--header-h);
+      padding: 12px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.36px;
+      color: var(--ink-primary);
+    }
+
+    .brand-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .period-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .lang-btn.active {
+      background: var(--ink-primary);
+      color: var(--bg-panel);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--ink-control);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-hover);
+    }
+
+    /* Report Body */
+    .report-body {
+      padding: 28px 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Overview Header */
+    .overview-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .main-title {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: -0.6px;
+    }
+
+    .mgmt-summary {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mgmt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--info-bg);
+      color: var(--info-ink);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .period-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .select-control {
+      appearance: none;
+      height: 36px;
+      padding: 0 34px 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--ink-control);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .select-wrap svg {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: var(--ink-muted);
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      min-height: 206px;
+      transition: border-color 180ms ease;
+    }
+
+    .kpi-card:hover { border-color: var(--border-hover); }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-control);
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--royal);
+    }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: 34px;
+      line-height: 1.15;
+      font-weight: 600;
+      letter-spacing: -0.68px;
+      color: var(--ink-primary);
+    }
+
+    .kpi-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .kpi-chip.lime {
+      background: var(--lime);
+      border-color: transparent;
+      color: #17191F;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .kpi-micro {
+      margin-top: auto;
+      padding-top: 14px;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.33px;
+    }
+
+    .sec-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Demand 8/4 Grid */
+    .grid-8-4 {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .card-desc {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .seg-btn.active {
+      background: var(--royal);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 250px;
+    }
+
+    .floating-tip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--ink-primary);
+      color: var(--bg-panel);
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-tip);
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(-8px);
+      transition: opacity 120ms ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .floating-tip.show { opacity: 1; }
+
+    .nodata-box {
+      border: 1px dashed var(--border-hover);
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      padding: 28px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 230px;
+    }
+
+    .nodata-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .nodata-text {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      max-width: 420px;
+    }
+
+    /* Donut Card */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .donut-legend {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: border-color 150ms ease, background 150ms ease;
+      font-size: 13px;
+    }
+
+    .legend-item:hover, .legend-item.active {
+      border-color: var(--border-hover);
+      background: var(--bg-hover);
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-control);
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .meta-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .meta-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .meta-pill strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    /* Operations Row */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .sla-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .sla-item {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sla-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .sla-name { font-weight: 500; color: var(--ink-control); }
+    .sla-val { font-weight: 600; color: var(--ink-primary); }
+
+    .sla-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .sla-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 600ms var(--ease);
+    }
+
+    .note-box {
+      margin-top: 16px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .ops-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .ops-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 0 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ops-table th:last-child,
+    .ops-table td:last-child { text-align: right; }
+
+    .ops-table td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .ops-table tr:last-child td { border-bottom: 0; }
+
+    .ops-metric-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .ops-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .ops-val {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ink-primary);
+    }
+
+    /* Sales Funnel */
+    .funnel-card {
+      padding: 24px 26px;
+    }
+
+    .funnel-insight {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--info-bg);
+      color: var(--info-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .funnel-svg-wrap {
+      position: relative;
+      margin-top: 12px;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Workforce Simulator */
+    .sim-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .sim-presets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--ink-control);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+    }
+
+    .preset-btn.active {
+      border-color: var(--royal);
+      background: var(--info-bg);
+      color: var(--info-ink);
+      font-weight: 600;
+    }
+
+    .sim-field {
+      margin-bottom: 16px;
+    }
+
+    .sim-field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .sim-field-label {
+      font-weight: 500;
+      color: var(--ink-control);
+    }
+
+    .sim-field-tag {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--ink-primary);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-btn:hover { border-color: var(--border-hover); }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--royal);
+      cursor: pointer;
+    }
+
+    .sim-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .num-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .num-input-wrap label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-control);
+    }
+
+    .num-input {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      width: 100%;
+    }
+
+    .num-input::placeholder { color: var(--ink-muted); }
+
+    .sim-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sim-output-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .gauge-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sim-metric {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .sim-metric-label {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .sim-metric-val {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .sim-metric-val.ok { color: var(--ok-ink); }
+    .sim-metric-val.warn { color: var(--warn-ink); }
+
+    .baseline-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--info-bg);
+      color: var(--info-ink);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .baseline-box strong { display: block; margin-bottom: 2px; }
+
+    /* Recommendations */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rec-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rec-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-control);
+    }
+
+    .rec-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .rec-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .report-footer {
+      padding: 16px 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      background: none;
+      border: 0;
+      color: var(--royal);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-tip);
+      padding: 6px;
+      z-index: 50;
+      justify-content: space-around;
+    }
+
+    /* Methodology Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 18, 22, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 660px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-tip);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .modal-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-section h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .modal-section ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .modal-section li { margin-bottom: 5px; }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-8-4, .ops-grid, .sim-card { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .rail { display: none; }
+      .mobile-nav { display: flex; }
+      .shell { padding: 12px 12px 84px; }
+      .topbar, .report-body, .report-footer { padding-left: 18px; padding-right: 18px; }
+      .rec-grid { grid-template-columns: 1fr; }
+      .sim-presets { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .sim-inputs-grid, .sim-metrics { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    @media print {
+      .rail, .mobile-nav, .topbar-tools, .period-controls, .sim-actions, .modal-backdrop { display: none !important; }
+      .shell { padding: 0; max-width: 100%; }
+      .report-panel { border: 0; box-shadow: none; }
+      body { background: #FFFFFF; color: #17191F; }
+      .card, .kpi-card, .sim-card, .rec-card { break-inside: avoid; }
+    }
+  </style>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="enhancements.css">
+<meta name="description" content="NovaSkill Sales Intelligence — bilingual demand, operations, conversion and workforce planning dashboard.">
+</head>
+<body>
+<noscript><p>Для работы приложения включите JavaScript. / Enable JavaScript to load the official dataset.</p></noscript>
+  <!-- Sticky 80px Icon Sidebar -->
+  <aside class="rail" aria-label="Навигация по отчёту">
+    <a href="#overview" class="rail-brand" aria-label="NovaSkill">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="3" y="4" width="22" height="5" rx="2.5" fill="var(--royal)"/>
+        <rect x="3" y="11.5" width="16" height="5" rx="2.5" fill="var(--sky)"/>
+        <rect x="3" y="19" width="10" height="5" rx="2.5" fill="var(--cyan)"/>
+      </svg>
+    </a>
+
+    <nav class="rail-nav">
+      <a href="#overview" class="rail-btn active" data-section="overview" aria-label="Обзор">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="rail-tip" data-i18n="nav_overview">Обзор</span>
+      </a>
+      <a href="#demand" class="rail-btn" data-section="demand" aria-label="Спрос клиентов">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span class="rail-tip" data-i18n="nav_demand">Спрос клиентов</span>
+      </a>
+      <a href="#operations" class="rail-btn" data-section="operations" aria-label="Операции">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        <span class="rail-tip" data-i18n="nav_ops">Операции</span>
+      </a>
+      <a href="#funnel" class="rail-btn" data-section="funnel" aria-label="Воронка">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 4 21 4 14 12.5 14 19 10 21 10 12.5 3 4"/></svg>
+        <span class="rail-tip" data-i18n="nav_funnel">Воронка</span>
+      </a>
+      <a href="#simulator" class="rail-btn" data-section="simulator" aria-label="Симулятор команды">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="rail-tip" data-i18n="nav_sim">Симулятор команды</span>
+      </a>
+      <a href="#recommendations" class="rail-btn" data-section="recommendations" aria-label="Рекомендации">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        <span class="rail-tip" data-i18n="nav_recs">Рекомендации</span>
+      </a>
+    </nav>
+
+    <div class="rail-bottom">
+      <button type="button" class="rail-btn" id="openMethodologyRail" aria-label="Методология">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span class="rail-tip" data-i18n="nav_method">Методология</span>
+      </button>
+      <button type="button" class="rail-btn" id="themeToggle" aria-label="Переключить тему">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+        <span class="rail-tip" data-i18n="nav_theme">Тема</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav" aria-label="Мобильная навигация">
+    <a href="#overview" class="rail-btn active" data-section="overview" aria-label="Обзор">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+    </a>
+    <a href="#demand" class="rail-btn" data-section="demand" aria-label="Спрос">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </a>
+    <a href="#operations" class="rail-btn" data-section="operations" aria-label="Операции">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+    </a>
+    <a href="#funnel" class="rail-btn" data-section="funnel" aria-label="Воронка">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="3 4 21 4 14 12.5 14 19 10 21 10 12.5 3 4"/></svg>
+    </a>
+    <a href="#simulator" class="rail-btn" data-section="simulator" aria-label="Симулятор">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    </a>
+    <button type="button" class="rail-btn" id="themeToggleMobile" aria-label="Тема">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+    </button>
+  </nav>
+
+  <div class="shell">
+    <main class="report-panel">
+      <!-- 68px Header -->
+      <header class="topbar">
+        <div class="brand-group">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="22" height="5" rx="2.5" fill="var(--royal)"/>
+            <rect x="3" y="11.5" width="16" height="5" rx="2.5" fill="var(--sky)"/>
+            <rect x="3" y="19" width="10" height="5" rx="2.5" fill="var(--cyan)"/>
+          </svg>
+          <span class="brand-name">NovaSkill</span>
+          <span class="brand-sep" aria-hidden="true"></span>
+          <span class="brand-sub">Sales Intelligence</span>
+          <span class="period-pill" data-i18n="reporting_period"></span>
+        </div>
+
+        <div class="topbar-tools">
+          <div class="lang-switch" role="group" aria-label="Язык">
+            <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+          <button type="button" class="tool-btn" id="printBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span data-i18n="print">Печать</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="report-body">
+        <!-- Section 1: Overview & KPIs -->
+        <section id="overview">
+          <div class="overview-head">
+            <div>
+              <h1 class="main-title" data-i18n="main_title">Обзор продаж</h1>
+              <p class="mgmt-summary">
+                <span class="mgmt-badge" data-i18n="mgmt_rec_badge"></span>
+                <span data-i18n="mgmt_rec_note"></span>
+              </p>
+            </div>
+            <div class="period-controls">
+              <div class="select-wrap">
+                <select id="monthSelect" class="select-control" aria-label="Выбор месяца">
+                  <option value="aug" data-i18n="month_aug"></option>
+                  <option value="jul" data-i18n="month_jul"></option>
+                  <option value="jun" data-i18n="month_jun"></option>
+                </select>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-top: 20px;">
+            <!-- KPI 1: Warm Contacts -->
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">
+                  <span class="kpi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                  <span data-i18n="kpi_warm_label">Тёплые контакты</span>
+                </span>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-value tabular" id="kpiWarmVal">—</span>
+                <span class="kpi-chip" id="kpiWarmTag" data-i18n="kpi_aug_tag">Август</span>
+              </div>
+              <div class="kpi-sub" id="kpiWarmSub" data-i18n="kpi_warm_sub"></div>
+              <div class="kpi-micro" aria-hidden="true"><svg width="100%" height="56" viewBox="0 0 180 56" aria-hidden="true"></svg>
+              </div>
+            </article>
+
+            <!-- KPI 2: Hot Leads -->
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">
+                  <span class="kpi-icon" style="color: var(--cyan);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-2-5-3-7-1 2-2 2-2 2s1-3-2-5z"/></svg></span>
+                  <span data-i18n="kpi_hot_label">Горячие лиды</span>
+                </span>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-value tabular" id="kpiHotVal">—</span>
+                <span class="kpi-chip" id="kpiHotTag" data-i18n="kpi_aug_tag">Август</span>
+              </div>
+              <div class="kpi-sub" id="kpiHotSub" data-i18n="kpi_hot_sub"></div>
+              <div class="kpi-micro" aria-hidden="true"><svg width="100%" height="56" viewBox="0 0 180 56" aria-hidden="true"></svg>
+              </div>
+            </article>
+
+            <!-- KPI 3: Median First Response -->
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">
+                  <span class="kpi-icon" style="color: var(--orange);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>
+                  <span data-i18n="kpi_resp_label">Первый ответ</span>
+                </span>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-value tabular" id="kpiRespVal" data-i18n="kpi_resp_val">—</span>
+                <span class="kpi-chip lime tabular" data-i18n="kpi_resp_chip"></span>
+              </div>
+              <div class="kpi-sub" data-i18n="kpi_resp_sub">Медианное время ответа</div>
+              <div class="kpi-micro" aria-hidden="true"><svg width="100%" height="56" viewBox="0 0 180 56" aria-hidden="true"></svg>
+              </div>
+            </article>
+
+            <!-- KPI 4: Recommended Team -->
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">
+                  <span class="kpi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+                  <span data-i18n="kpi_team_label">Команда</span>
+                </span>
+              </div>
+              <div class="kpi-val-row">
+                <span class="kpi-value tabular">—</span>
+                <span class="kpi-chip tabular" data-i18n="kpi_team_chip"></span>
+              </div>
+              <div class="kpi-sub" data-i18n="kpi_team_sub"></div>
+              <div class="kpi-micro" aria-hidden="true"><svg width="100%" height="56" viewBox="0 0 180 56" aria-hidden="true"></svg>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Section 2: Demand & Contact Timing (8/4 columns) -->
+        <section id="demand">
+          <div class="grid-8-4">
+            <!-- Left 8 cols: Demand Bar Chart -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" data-i18n="demand_title"></h2>
+                  <p class="card-desc" id="demandSubtitle" data-i18n="demand_sub_monthly"></p>
+                </div>
+                <div class="controls-row">
+                  <div class="seg-group" role="group" aria-label="Режим графика">
+                    <button type="button" class="seg-btn active" data-demand-mode="monthly" data-i18n="mode_monthly">По месяцам</button>
+                    <button type="button" class="seg-btn" data-demand-mode="launch" data-i18n="mode_launch">Сравнение с запуском</button>
+                  </div>
+                  <div class="seg-group" role="group" aria-label="Тип контактов">
+                    <button type="button" class="seg-btn active" data-lead-type="warm" data-i18n="type_warm">Тёплые</button>
+                    <button type="button" class="seg-btn" data-lead-type="hot" data-i18n="type_hot">Горячие</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chart-box" id="demandChartWrap">
+                <div class="floating-tip" id="demandTip"></div>
+                <div id="demandChartCanvas"></div>
+              </div>
+            </div>
+
+            <!-- Right 4 cols: Segmented Donut -->
+            <div class="card">
+              <div class="card-head" style="margin-bottom: 8px;">
+                <div>
+                  <h2 class="card-title" data-i18n="timing_title">Время обращений</h2>
+                  <p class="card-desc" data-i18n="timing_sub">Распределение входящего потока</p>
+                </div>
+              </div>
+
+              <div class="donut-wrap">
+                <svg width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Время обращений">
+                  <circle cx="84" cy="84" r="62" fill="none" stroke="var(--bg-subtle)" stroke-width="20"/>
+                  
+                  <circle id="donutEvening" cx="84" cy="84" r="62" fill="none" stroke="url(#gradEvening)" stroke-width="20"
+                    stroke-dasharray="0 389.557" stroke-linecap="butt" transform="rotate(-90 84 84)" style="transition: opacity 150ms ease;"/>
+                  
+                  <circle id="donutOther" cx="84" cy="84" r="62" fill="none" stroke="var(--lime)" stroke-width="20"
+                    stroke-dasharray="0 389.557" stroke-dashoffset="0" stroke-linecap="butt" transform="rotate(-90 84 84)" style="transition: opacity 150ms ease;"/>
+                  <defs>
+                    <linearGradient id="gradEvening" x1="20" y1="20" x2="150" y2="150" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="var(--royal)"/>
+                      <stop offset="1" stop-color="var(--cyan)"/>
+                    </linearGradient>
+                  </defs>
+                  <text x="84" y="80" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink-primary)" class="tabular" id="donutCenterVal">—</text>
+                  <text x="84" y="100" text-anchor="middle" font-size="11.5" fill="var(--ink-secondary)" id="donutCenterLbl" data-i18n="donut_evening_short">Вечерний пик</text>
+                </svg>
+
+                <div class="donut-legend">
+                  <button type="button" class="legend-item active" data-donut-seg="evening">
+                    <span class="legend-left"><span class="dot" style="background: var(--royal);"></span><span data-i18n="legend_evening">Вечерние контакты</span></span>
+                    <strong class="tabular">—</strong>
+                  </button>
+                  <button type="button" class="legend-item" data-donut-seg="other">
+                    <span class="legend-left"><span class="dot" style="background: var(--lime);"></span><span data-i18n="legend_other">Прочие периоды</span></span>
+                    <strong class="tabular">—</strong>
+                  </button>
+                </div>
+
+                <div class="meta-strip">
+                  <div class="meta-pill">
+                    <strong class="tabular" data-i18n="meta_days_val"></strong>
+                    <span data-i18n="meta_days_lbl"></span>
+                  </div>
+                  <div class="meta-pill">
+                    <strong class="tabular" data-i18n="meta_launch_val"></strong>
+                    <span data-i18n="meta_launch_lbl">Типичный запуск</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Operations -->
+        <section id="operations">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="ops_heading">Операционные метрики</h2>
+            <span class="sec-sub" data-i18n="ops_sub">Скорость реакции и показатели текущей аутсорс-команды</span>
+          </div>
+
+          <div class="ops-grid">
+            <!-- Overlapping SLA / Automation bars -->
+            <div class="card">
+              <h3 class="card-title" data-i18n="sla_title">Покрытие первого контакта</h3>
+              <p class="card-desc" data-i18n="sla_desc">Независимые перекрывающиеся показатели</p>
+
+              <div class="sla-list">
+                <div class="sla-item">
+                  <div class="sla-row">
+                    <span class="sla-name" data-i18n="sla_15m">Ответ в течение 15 минут</span>
+                    <span class="sla-val tabular">—</span>
+                  </div>
+                  <div class="sla-track"><div class="sla-fill" style="width: 0%; background: var(--lime);"></div></div>
+                </div>
+
+                <div class="sla-item">
+                  <div class="sla-row">
+                    <span class="sla-name" data-i18n="sla_3h">Ответ в течение 3 рабочих часов</span>
+                    <span class="sla-val tabular">—</span>
+                  </div>
+                  <div class="sla-track"><div class="sla-fill" style="width: 0%; background: var(--royal);"></div></div>
+                </div>
+
+                <div class="sla-item">
+                  <div class="sla-row">
+                    <span class="sla-name" data-i18n="sla_auto">Первично только автоматизация</span>
+                    <span class="sla-val tabular">—</span>
+                  </div>
+                  <div class="sla-track"><div class="sla-fill" style="width: 0%; background: var(--cyan);"></div></div>
+                </div>
+              </div>
+
+              <div class="note-box" data-i18n="sla_note"></div>
+            </div>
+
+            <!-- Compact Icon Table: Outsourced Team -->
+            <div class="card">
+              <h3 class="card-title" data-i18n="team_table_title">Текущая аутсорс-команда</h3>
+              <p class="card-desc" data-i18n="team_table_desc"></p>
+
+              <table class="ops-table" style="margin-top: 12px;">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_metric">Показатель</th>
+                    <th data-i18n="th_value">Значение</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="ops-metric-cell">
+                        <span class="ops-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+                        <span data-i18n="op_total_mgr">Всего менеджеров</span>
+                      </div>
+                    </td>
+                    <td class="ops-val tabular">—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="ops-metric-cell">
+                        <span class="ops-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></span>
+                        <span data-i18n="op_avg_shift">В среднем в смене</span>
+                      </div>
+                    </td>
+                    <td class="ops-val tabular">—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="ops-metric-cell">
+                        <span class="ops-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                        <span data-i18n="op_calls"></span>
+                      </div>
+                    </td>
+                    <td class="ops-val tabular">—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="ops-metric-cell">
+                        <span class="ops-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                        <span data-i18n="op_msgs"></span>
+                      </div>
+                    </td>
+                    <td class="ops-val tabular">—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="ops-metric-cell">
+                        <span class="ops-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>
+                        <span data-i18n="op_mins"></span>
+                      </div>
+                    </td>
+                    <td class="ops-val tabular">—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="ops-metric-cell">
+                        <span class="ops-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+                        <span data-i18n="op_prod_hrs"></span>
+                      </div>
+                    </td>
+                    <td class="ops-val tabular">—</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="note-box" data-i18n="ops_capacity_note"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Full-Width Signature Sales Funnel -->
+        <section id="funnel">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="funnel_heading">Воронка продаж</h2>
+            <span class="funnel-insight tabular" data-i18n="funnel_insight"></span>
+          </div>
+
+          <div class="card funnel-card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title" data-i18n="funnel_card_title"></h3>
+                <p class="card-desc" data-i18n="funnel_card_desc"></p>
+              </div>
+              <div class="seg-group" role="group" aria-label="Тип воронки">
+                <button type="button" class="seg-btn active" data-funnel-mode="warm" data-i18n="type_warm">Тёплые</button>
+                <button type="button" class="seg-btn" data-funnel-mode="hot" data-i18n="type_hot">Горячие</button>
+              </div>
+            </div>
+
+            <div class="funnel-svg-wrap">
+              <div class="floating-tip" id="funnelTip"></div>
+              <div id="funnelSvgContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Workforce Simulator -->
+        <section id="simulator">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="sim_heading">Симулятор команды</h2>
+            <span class="sec-sub" data-i18n="sim_sub"></span>
+          </div>
+
+          <div class="sim-card">
+            <!-- Left: Controls -->
+            <div>
+              <div class="sim-field-head" style="margin-bottom: 8px;">
+                <span class="sim-field-label" data-i18n="sim_presets_lbl">Сценарии (допущения)</span>
+                <span class="sim-field-tag" data-i18n="sim_not_fact">Не фактические данные</span>
+              </div>
+              <div class="sim-presets">
+                <button type="button" class="preset-btn" data-preset="" data-i18n="preset_low"></button>
+                <button type="button" class="preset-btn active" data-preset="" data-i18n="preset_bal"></button>
+                <button type="button" class="preset-btn" data-preset="" data-i18n="preset_high"></button>
+              </div>
+
+              <div class="sim-field">
+                <div class="sim-field-head">
+                  <label for="mgrShiftRange" class="sim-field-label" data-i18n="sim_mgr_shift">Менеджеров в смене <span class="sim-field-tag">(план)</span></label>
+                  <strong class="tabular" id="mgrShiftOut">—</strong>
+                </div>
+                <div class="slider-row">
+                  <button type="button" class="step-btn" id="mgrMinus" aria-label="Уменьшить">−</button>
+                  <input type="range" id="mgrShiftRange" min="4" max="20" step="1" />
+                  <button type="button" class="step-btn" id="mgrPlus" aria-label="Увеличить">+</button>
+                </div>
+              </div>
+
+              <div class="sim-field">
+                <div class="sim-field-head">
+                  <label for="reserveRange" class="sim-field-label" data-i18n="sim_reserve">Резерв, %</label>
+                  <strong class="tabular" id="reserveOut">—</strong>
+                </div>
+                <div class="slider-row">
+                  <input type="range" id="reserveRange" min="0" max="50" step="5" />
+                </div>
+              </div>
+
+              <div class="sim-inputs-grid">
+                <div class="num-input-wrap">
+                  <label for="workDaysInput" data-i18n="sim_workdays"></label>
+                  <input type="number" id="workDaysInput" class="num-input tabular" min="1" max="31" />
+                </div>
+                <div class="num-input-wrap">
+                  <label for="reqHoursInput" data-i18n="sim_req_hours"></label>
+                  <input type="number" id="reqHoursInput" class="num-input tabular" min="1" step="1" placeholder="—" />
+                </div>
+                <div class="num-input-wrap">
+                  <label for="hrsPerMgrInput" data-i18n="sim_hrs_mgr"></label>
+                  <input type="number" id="hrsPerMgrInput" class="num-input tabular" min="0.5" max="12" step="0.5" placeholder="—" />
+                </div>
+                <div class="num-input-wrap">
+                  <label for="shiftsPerEmpInput" data-i18n="sim_shifts_emp"></label>
+                  <input type="number" id="shiftsPerEmpInput" class="num-input tabular" min="1" max="31" step="1" placeholder="—" />
+                </div>
+              </div>
+
+              <div class="sim-actions">
+                <button type="button" class="tool-btn" id="simResetBtn" data-i18n="sim_reset">Сбросить</button>
+                <button type="button" class="tool-btn" id="openMethodologySim" data-i18n="sim_method">Методология и формула</button>
+              </div>
+            </div>
+
+            <!-- Right: Utilization & Outputs -->
+            <div class="sim-output-panel">
+              <div class="gauge-row">
+                <svg width="124" height="124" viewBox="0 0 124 124" role="img" aria-label="Индикатор загрузки команды">
+                  <circle cx="62" cy="62" r="48" fill="none" stroke="var(--bg-subtle)" stroke-width="13"/>
+                  <circle id="gaugeArc" cx="62" cy="62" r="48" fill="none" stroke="var(--royal)" stroke-width="13"
+                    stroke-dasharray="0 302" stroke-linecap="round" transform="rotate(-90 62 62)" style="transition: stroke-dasharray 450ms var(--ease), stroke 200ms ease;"/>
+                  <text x="62" y="60" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink-primary)" class="tabular" id="gaugePct">—</text>
+                  <text x="62" y="77" text-anchor="middle" font-size="10.5" fill="var(--ink-secondary)" data-i18n="gauge_util">Загрузка</text>
+                </svg>
+                <div style="flex: 1; min-width: 160px;">
+                  <div style="font-size: 13px; font-weight: 600; color: var(--ink-primary);" id="simStatusTitle" data-i18n="sim_wait_title">Ожидание вводных</div>
+                  <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--ink-secondary);" id="simStatusDesc" data-i18n="sim_wait_desc">
+                    Укажите требуемые часы, выработку на менеджера и число смен на сотрудника для расчёта.
+                  </p>
+                </div>
+              </div>
+
+              <div class="sim-metrics">
+                <div class="sim-metric">
+                  <div class="sim-metric-label" data-i18n="out_req_hrs"></div>
+                  <div class="sim-metric-val tabular" id="outReqHrs">—</div>
+                </div>
+                <div class="sim-metric">
+                  <div class="sim-metric-label" data-i18n="out_avail_hrs"></div>
+                  <div class="sim-metric-val tabular" id="outAvailHrs">—</div>
+                </div>
+                <div class="sim-metric">
+                  <div class="sim-metric-label" data-i18n="out_balance"></div>
+                  <div class="sim-metric-val tabular" id="outBalance">—</div>
+                </div>
+                <div class="sim-metric">
+                  <div class="sim-metric-label" data-i18n="out_headcount">База / всего с резервом</div>
+                  <div class="sim-metric-val tabular" id="outHeadcount">—</div>
+                </div>
+              </div>
+
+              <div class="baseline-box">
+                <strong data-i18n="baseline_title"></strong>
+                <span data-i18n="baseline_text"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Recommendations -->
+        <section id="recommendations">
+          <div class="sec-head">
+            <h2 class="sec-title" data-i18n="recs_heading">Рекомендации</h2>
+            <span class="sec-sub" data-i18n="recs_sub">Действия, опирающиеся исключительно на зафиксированные метрики</span>
+          </div>
+
+          <div class="rec-grid">
+            <article class="rec-card">
+              <span class="rec-tag tabular" data-i18n="rec1_tag"></span>
+              <h3 class="rec-title" data-i18n="rec1_title">Сместить график смен на вечерний пик</h3>
+              <p class="rec-text" data-i18n="rec1_text"></p>
+            </article>
+
+            <article class="rec-card">
+              <span class="rec-tag tabular" data-i18n="rec2_tag"></span>
+              <h3 class="rec-title" data-i18n="rec2_title">Сократить разрыв до первого ручного ответа</h3>
+              <p class="rec-text" data-i18n="rec2_text"></p>
+            </article>
+
+            <article class="rec-card">
+              <span class="rec-tag tabular" data-i18n="rec3_tag"></span>
+              <h3 class="rec-title" data-i18n="rec3_title">Выделить приоритетную очередь для горячих лидов</h3>
+              <p class="rec-text" data-i18n="rec3_text"></p>
+            </article>
+
+            <article class="rec-card">
+              <span class="rec-tag tabular" data-i18n="rec4_tag"></span>
+              <h3 class="rec-title" data-i18n="rec4_title"></h3>
+              <p class="rec-text" data-i18n="rec4_text"></p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <footer class="report-footer">
+        <span data-i18n="footer_left"></span>
+        <button type="button" class="footer-link" id="openMethodologyFooter" data-i18n="footer_method">Методология и источники данных</button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Methodology Modal -->
+  <div class="modal-backdrop" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle" data-i18n="modal_title">Методология: факты и допущения</h3>
+        <button type="button" class="tool-btn" id="closeModalBtn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="modal-section" style="margin-top: 0; border-top: 0; padding-top: 0;">
+        <h4 data-i18n="modal_facts_h"></h4>
+        <ul>
+          <li data-i18n="modal_f1"></li>
+          <li data-i18n="modal_f2"></li>
+          <li data-i18n="modal_f3"></li>
+          <li data-i18n="modal_f4"></li>
+          <li data-i18n="modal_f5"></li>
+        </ul>
+      </div>
+
+      <div class="modal-section">
+        <h4 data-i18n="modal_assump_h">Плановые допущения и формулы симулятора</h4>
+        <ul>
+          <li data-i18n="modal_a1"></li>
+          <li data-i18n="modal_a2"></li>
+          <li data-i18n="modal_a3"></li>
+          <li data-i18n="modal_a4"></li>
+          <li data-i18n="modal_a5"></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/lucide.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

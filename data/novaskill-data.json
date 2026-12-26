@@ -1,0 +1,53 @@
+{
+  "company": "NovaSkill",
+  "source": "Fictional employer assessment, Task 1, screenshots 2 and 3. Figures are aggregated, not individual CRM records.",
+  "provided": {
+    "monthlyDailyAverages": [
+      {"month": "2026-06", "newWarmContacts": 92, "hotLeads": 9},
+      {"month": "2026-07", "newWarmContacts": 127, "hotLeads": 14},
+      {"month": "2026-08", "newWarmContacts": 176, "hotLeads": 18}
+    ],
+    "launch": {
+      "averageNewContactsPerLaunchDay": 420,
+      "peakNewContactsPerLaunchDay": 690,
+      "peakHotLeadsPerDay": 86,
+      "typicalDurationDays": 2
+    },
+    "demand": {"eveningContactSharePct": 64, "operatingDaysPerWeek": 7},
+    "outsourcedTeam": {
+      "headcount": 12,
+      "averageManagersPerShift": 9.2,
+      "perManagerPerDay": {
+        "callAttempts": 96,
+        "messages": 118,
+        "phoneMinutesIncludingRinging": 128,
+        "recordedActivityHours": 6.2
+      }
+    },
+    "response": {
+      "medianFirstContact": {"hours": 8, "minutes": 40},
+      "replyWithin15MinutesPct": 6,
+      "replyWithin3WorkingHoursPct": 34,
+      "initiallyAutomationOnlyPct": 65
+    },
+    "funnelsPer100": {
+      "warmContacts": {"initial": 100, "conversationStarted": 64, "orderOrDeposit": 18, "fullyPaidWithin14Days": 7},
+      "hotLeads": {"initial": 100, "conversationStarted": 82, "orderOrDeposit": 61, "fullyPaidWithin14Days": 43}
+    },
+    "staffingInputs": {
+      "estimatedProductiveHoursRequiredPerDay": 48,
+      "estimatedProductiveHoursPerManagerShift": 7,
+      "workingDaysPerEmployeePerWeek": 5
+    }
+  },
+  "scenarioAssumptions": {
+    "defaultReservePct": 20,
+    "note": "User-adjustable illustrative reserve. The employer did not specify a reserve percentage or guarantee launch coverage."
+  },
+  "usage": [
+    "Percentages are on a 0 to 100 scale. Response indicators overlap.",
+    "Only monthlyDailyAverages vary by month. Do not invent hourly or daily series.",
+    "Do not add warm contacts and hot leads together. Compare the funnels separately.",
+    "Calculate minimum shift size by rounding required hours divided by hours per manager up. Round shift size times operating days divided by working days up for base headcount. Apply reserve to that integer and round up again."
+  ]
+}
