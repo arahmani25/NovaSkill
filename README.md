@@ -59,6 +59,12 @@ Daily capacity = managers per shift × productive hours per shift. Default capac
 
 The presets are derived from the minimum shift: reduced = minimum − 1, balanced = minimum, additional = minimum + 1. Defaults are 6 / 7 / 8. Six managers provide 42 h/day, a 6-hour deficit and 114.29% utilization. The display supports values above 100%.
 
+Staffing has three states, calculated from the current workload and productive hours: **Deficit** is below `ceil(required / hours per manager)`, **Balance** is exactly that minimum, and **Reserve** is above it. The presets recalculate when either hours input changes; presets outside the manager slider's range are disabled. The adjustable employee reserve affects total headcount separately from shift capacity. Exact decimal-hour boundaries are protected against floating-point rounding noise.
+
+The executive recommendation at the beginning of the dashboard calls for a phased in-house pilot with seven managers per shift and 12 employees including the planned 20% reserve. The final transition depends on measured pilot performance and a comparison of in-house and outsourced costs. These baseline figures come from the source dataset and remain distinct from temporary simulator inputs.
+
+Every month control regenerates business copy for both visible cards and hidden/open dialogs, then updates KPIs, chart context and simulator labels. June / July / August hot-lead recommendations show 9 / 14 / 18 immediately, without reloading or switching language.
+
 User changes are temporary scenario inputs; they do not mutate the source JSON. Reset restores all official inputs and the default reserve. Peak contact counts cannot be converted into productive hours without additional handling-time assumptions, so the app does not claim that the baseline covers launch peaks.
 
 ## Verification
@@ -67,15 +73,21 @@ With a server running:
 
 ```sh
 npm run test:browser
+npm run test:submission
 npm run test:accessibility
 npm run test:visual
 ```
 
 Set `NOVASKILL_URL` to test another local port, including the production preview. Browser tests use installed Chrome via Playwright.
 
-- 9 model tests cover the exact 7/10/12 baseline, growth, launch values, funnels, reserve rounding, overload, invalid inputs, source-driven copy and validation.
+- 12 model tests cover the exact 7/10/12 baseline, growth, launch values, funnels, reserve rounding, overload, invalid inputs, source-driven copy, validation, dynamic staffing states, decimal boundaries and the bilingual executive decision.
 - 14 browser scenarios cover all controls, data units, keyboard/touch interactions, dialog focus, RU/EN, themes, reset, printing, error states and runtime JSON substitution. The substitution test verifies that changing source figures updates every analytical area and recommendations without changing application code.
-- Axe checks both themes at desktop and 360px. Screenshot scripts capture 1440×900, 1920×1080, 390×844 and 360×800, in both themes.
+- The submission matrix runs all interactions in RU/EN and light/dark at 360, 390, 768, 860, 861, 1024, 1440 and 1920px: 32 configurations. It checks every month entry point, recommendation dialogs, calculations against the original JSON, charts, simulator controls and changing thresholds, error handling, focus, navigation, persistence, printing and overflow.
+- Axe checks both languages and themes at desktop and 360px, including all three staffing states and both dialogs: 40 scans. Submission screenshots capture 1440, 1920, 390 and 360px in both languages and themes.
+
+For the submission matrix, serve the production build with `node scripts/serve.mjs dist 5185`. It defaults to `http://127.0.0.1:5185`; all browser scripts accept `NOVASKILL_URL` to select another server. Current evidence is in `artifacts/submission/`, `artifacts/browser-results.json` and `artifacts/accessibility.json`.
+
+See [QA_REPORT.md](QA_REPORT.md) for the final results, dataset calculations and screenshot links.
 
 `artifacts/official-data/` contains the data-integrated visual review; earlier `pass1`, `pass2`, `pass3` and `final` captures document the original design work. `design/juice.html` is the archived visual specification and is not part of the production runtime.
 

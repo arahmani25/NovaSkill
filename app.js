@@ -210,7 +210,7 @@ const I18N = {
 
     function baseApplyLang(lang) {
       state.lang = lang;
-      Object.assign(I18N[lang],businessCopy(DATA,lang,state.month));
+      refreshBusinessCopy();
       document.documentElement.lang = lang;
       savePreference('ns_lang', lang);
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
@@ -222,6 +222,17 @@ const I18N = {
       renderDemandChart();
       renderFunnel();
       updateSimulator();
+    }
+
+    // Both month and language changes regenerate all source-dependent text,
+    // including hidden dialogs, before refreshing the dependent charts.
+    function refreshBusinessCopy() {
+      const copy=businessCopy(DATA,state.lang,state.month);
+      Object.assign(I18N[state.lang],copy);
+      document.querySelectorAll('[data-i18n]').forEach(el=>{
+        const key=el.dataset.i18n;
+        if(Object.hasOwn(copy,key))el.textContent=copy[key];
+      });
     }
 
     // Month Selector -> Honest KPI state
@@ -298,8 +309,10 @@ const I18N = {
 
     document.getElementById('monthSelect').addEventListener('change', (e) => {
       state.month = e.target.value;
+      refreshBusinessCopy();
       updateMonthKPIs();
       renderDemandChart();
+      updateSimulator();
     });
 
     document.querySelectorAll('[data-demand-mode]').forEach(btn => {
@@ -415,13 +428,14 @@ function updateSimulator(){
   $('mgrShiftOut').textContent=managers;$('reserveOut').textContent=`${reserve}%`;
   mgrRange.setAttribute('aria-valuetext',`${managers} ${t('sim_mgr_shift')}`);
   resRange.setAttribute('aria-valuetext',`${reserve}%`);
-  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.preset)===managers));
   $('mgrMinus').disabled=managers<=Number(mgrRange.min);$('mgrPlus').disabled=managers>=Number(mgrRange.max);
   const inputs=[workDaysInput,reqHoursInput,hrsPerMgrInput,shiftsPerEmpInput];
   inputs.forEach(el=>{const invalid=el.value!==''&&!el.checkValidity();el.setAttribute('aria-invalid',invalid);el.classList.toggle('input-error',invalid);});
   const result=calculateCapacity({managers,reserve,required:reqHoursInput.value===''?null:Number(reqHoursInput.value),hoursPerManager:hrsPerMgrInput.value===''?null:Number(hrsPerMgrInput.value),daysPerEmployee:shiftsPerEmpInput.value===''?null:Number(shiftsPerEmpInput.value),operatingDays:Number(workDaysInput.value)});
   const complete=inputs.every(el=>el.value!=='');
   if(!result||inputs.some(el=>!el.checkValidity())){
+    updatePresets(null);
+    document.querySelector('.sim-output-panel').removeAttribute('data-staffing-status');
     ['gaugePct','outReqHrs','outAvailHrs','outBalance'].forEach(id=>{cancelAnimationFrame(Number($(id).dataset.animation));delete $(id).dataset.value;});
     $('gaugeArc').setAttribute('stroke-dasharray','0 302');$('gaugePct').textContent='—';
     $('simStatusTitle').textContent=t(complete?'validation':'sim_wait_title');
@@ -430,13 +444,15 @@ function updateSimulator(){
     $('outBalance').className='sim-metric-val tabular';$('capacityDetail').textContent=t('source_note');
     setPressed();return;
   }
+  updatePresets(result.minimumShift);
+  document.querySelector('.sim-output-panel').dataset.staffingStatus=result.status;
   const {available,required,surplus,utilization,base,reserveCount,total,oneManagerCapacity}=result;
   const fmt=(n,d=1)=>new Intl.NumberFormat(state.lang,{maximumFractionDigits:d}).format(n);
   $('gaugeArc').setAttribute('stroke-dasharray',`${Math.min(utilization,100)/100*301.59} 301.59`);
-  $('gaugeArc').setAttribute('stroke',utilization>100?'var(--warn-ink)':'var(--royal)');
+  $('gaugeArc').setAttribute('stroke',result.status==='deficit'?'var(--warn-ink)':'var(--royal)');
   animateNumber($('gaugePct'),utilization,n=>`${fmt(n,0)}%`);
-  $('simStatusTitle').textContent=t(utilization>100?'sim_over_title':'sim_ok_title');
-  $('simStatusDesc').textContent=t(utilization>100?'sim_over_desc':'sim_ok_desc');
+  $('simStatusTitle').textContent=t(`staffing_${result.status}`);
+  $('simStatusDesc').textContent=t(`staffing_${result.status}_desc`);
   const unit=t('hrs_unit');
   animateNumber($('outReqHrs'),required,n=>`${fmt(n)} ${unit}`);
   animateNumber($('outAvailHrs'),available,n=>`${fmt(n)} ${unit}`);
@@ -445,6 +461,15 @@ function updateSimulator(){
   $('outHeadcount').textContent=`${base} / ${total}`;
   $('capacityDetail').textContent=`${t('one_manager')}: +${fmt(oneManagerCapacity)} ${unit} / ${state.lang==='ru'?'день':'day'}. ${t('reserve_count')}: ${reserveCount} ${t('employees')}. ${t('minimum_shift')}: ${result.minimumShift}. ${t('launch_limit')}`;
   setPressed();
+}
+function updatePresets(minimumShift){
+  document.querySelectorAll('.preset-btn').forEach((button,index)=>{
+    const managers=minimumShift===null?null:minimumShift+index-1;
+    button.dataset.preset=managers===null?'':String(managers);
+    button.disabled=managers===null||managers<Number(mgrRange.min)||managers>Number(mgrRange.max);
+    button.textContent=`${t(['staffing_deficit','staffing_balance','staffing_reserve'][index])} (${managers??'—'})`;
+    button.classList.toggle('active',!button.disabled&&managers===Number(mgrRange.value));
+  });
 }
 function animateNumber(el,value,format){
   cancelAnimationFrame(Number(el.dataset.animation));
@@ -469,7 +494,9 @@ function renderDemandChart(){
       const month=el.dataset.key;const selectable=el.dataset.selectable==='true';
       el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',`${el.dataset.label}: ${el.dataset.val}`);if(selectable)el.setAttribute('aria-pressed',state.month===month);
       const show=()=>showTip(el,$('demandTip'),$('demandChartWrap'),`${el.dataset.label}: ${el.dataset.val}`);
-      el.addEventListener('mouseenter',show);el.addEventListener('mouseleave',()=>$('demandTip').classList.remove('show'));el.addEventListener('focus',show);el.addEventListener('blur',()=>$('demandTip').classList.remove('show'));
+      el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show();});
+      el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('demandTip').classList.remove('show');});
+      el.addEventListener('focus',show);el.addEventListener('blur',()=>$('demandTip').classList.remove('show'));
       const select=()=>{if(selectable){$('monthSelect').value=month;$('monthSelect').dispatchEvent(new Event('change'));updateMicroPeriods();}else show();};
       el.addEventListener('click',select);el.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select();$('demandChartCanvas').querySelectorAll('.demand-bar')[i]?.focus();}});
     });
@@ -507,7 +534,9 @@ function renderFunnel(){
       showTip(el,tip,container,`${labels[i]}: ${vals[i]}% · ${t('drop_lbl')}: ${metrics[i].drop} ${t('drop_unit')}`);
     };
     const hide=()=>{stages.forEach(s=>s.style.opacity='1');tip.classList.remove('show');};
-    el.addEventListener('mouseenter',show);el.addEventListener('mouseleave',hide);el.addEventListener('mouseenter',show);el.addEventListener('mouseleave',()=>$('demandTip').classList.remove('show'));el.addEventListener('focus',show);el.addEventListener('blur',hide);el.addEventListener('click',show);
+    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show();});
+    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide();});
+    el.addEventListener('focus',show);el.addEventListener('blur',hide);el.addEventListener('click',show);
     el.addEventListener('keydown',e=>{if(e.key==='Escape')hide();if(['Enter',' '].includes(e.key)){e.preventDefault();show();}});
   });
   cancelAnimationFrame(funnelAnimation);

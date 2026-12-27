@@ -6,11 +6,49 @@ import {businessCopy} from '../generated/copy.js';
 const source=JSON.parse(await readFile(new URL('../data/novaskill-data.json',import.meta.url),'utf8'));
 const data=parseDataset(source),analytics=createAnalytics(data);
 test('official baseline rounds shift, base and reserve in sequence: 7 / 10 / 12',()=>{
+  assert.equal(analytics.baseline.status,'balance');
   assert.equal(analytics.defaults.managers,7);
   assert.equal(analytics.baseline.minimumShift,7);assert.equal(analytics.baseline.base,10);
   assert.equal(analytics.baseline.reserveCount,2);assert.equal(analytics.baseline.total,12);
   assert.equal(analytics.baseline.available,49);assert.equal(analytics.baseline.required,48);
   assert.equal(analytics.baseline.surplus,1);assert.equal(analytics.baseline.utilization,48/49*100);
+});
+
+test('staffing states follow the workload minimum, including exact coverage and reserve independence',()=>{
+  for(const [required,hoursPerManager,minimum] of [[48,7,7],[49,7,7],[49.1,7,8],[30,6,5],[42,8,6],[1,7,1],[2.1,.3,7],[.9,.3,3]]){
+    for(const reserve of [0,20,100]){
+      for(const delta of [-1,0,1]){
+        const managers=minimum+delta;if(managers<1)continue;
+        const result=calculateCapacity({...analytics.defaults,required,hoursPerManager,managers,reserve});
+        assert.equal(result.minimumShift,minimum);
+        assert.equal(result.status,delta<0?'deficit':delta===0?'balance':'reserve');
+        assert.equal(result.available,managers*hoursPerManager);
+      }
+    }
+  }
+  assert.equal(calculateCapacity({...analytics.defaults,required:.9,hoursPerManager:.3,managers:3}).surplus,0);
+});
+
+test('every selected month drives bilingual recommendations and launch context from the original dataset',()=>{
+  for(const lang of ['ru','en'])for(const month of analytics.months){
+    const copy=businessCopy(analytics,lang,month.id);
+    const name=new Intl.DateTimeFormat(lang,{month:'long',timeZone:'UTC'}).format(new Date(`${month.id}-01T00:00:00Z`));
+    assert.ok(copy.rec3_text.includes(name));
+    assert.match(copy.rec3_text,new RegExp(`${month.hot} ${lang==='ru'?'горячих лидов':'hot leads per day'}`));
+    assert.equal(launchComparison(analytics,'warm',month.id).ratio,690/month.warm);
+    assert.equal(launchComparison(analytics,'hot',month.id).ratio,86/month.hot);
+  }
+});
+
+test('executive recommendation states the transition decision, staffing and measurable conditions in both languages',()=>{
+  const ru=businessCopy(analytics,'ru','2026-08'),en=businessCopy(analytics,'en','2026-08');
+  assert.equal(ru.executive_recommendation,'Рекомендуем поэтапный переход на собственный отдел продаж с пилотной командой из 7 менеджеров в смене и общей численностью 12 сотрудников с учётом планового резерва 20%.');
+  assert.equal(en.executive_recommendation,'We recommend a phased transition to an in-house sales department, starting with seven managers per shift and 12 employees including a planned 20% reserve.');
+  assert.match(ru.executive_condition,/измеренных результатов пилота и сравнения затрат/);
+  assert.match(en.executive_condition,/measured pilot performance and a comparison of in-house and outsourced costs/);
+  assert.ok(en.rec_dialog_intro.includes(en.executive_recommendation));
+  const changed=structuredClone(source);changed.provided.staffingInputs.estimatedProductiveHoursRequiredPerDay=50;
+  assert.match(businessCopy(createAnalytics(changed),'en','2026-08').executive_recommendation,/8 managers per shift and 15 employees/);
 });
 test('monthly observations are separate daily averages with actual growth',()=>{
   assert.deepEqual(analytics.months.map(m=>[m.warm,m.hot]),[[92,9],[127,14],[176,18]]);

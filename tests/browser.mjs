@@ -16,6 +16,7 @@ await check('RU defaults and actual source facts',async()=>{
   assert.equal(await page.locator('#gaugePct').textContent(),'98%');
   assert.equal(await page.locator('#mgrShiftRange').inputValue(),'7');
   assert.equal(await page.locator('#outHeadcount').textContent(),'10 / 12');
+  assert.equal(await page.locator('#simStatusTitle').textContent(),'Баланс');
   assert.match(await page.locator('#warmGrowth').textContent(),/38,6%/);
   assert.match(await page.locator('#hotGrowth').textContent(),/28,6%/);
   assert.equal(await page.locator('section').count(),6);
@@ -68,6 +69,7 @@ await check('workforce flow covers calculations, a manager delta, overload, rese
   assert.equal(await page.locator('#hrsPerMgrInput').inputValue(),'7');
   assert.equal(await page.locator('#shiftsPerEmpInput').inputValue(),'5');
   await page.locator('#mgrMinus').click();
+  assert.equal(await page.locator('#simStatusTitle').textContent(),'Дефицит');
   assert.match(await page.locator('#outAvailHrs').textContent(),/42/);
   assert.equal(await page.locator('#gaugePct').textContent(),'114%');
   assert.equal(await page.locator('#outHeadcount').textContent(),'9 / 11');
@@ -75,6 +77,7 @@ await check('workforce flow covers calculations, a manager delta, overload, rese
   assert.match(await page.locator('#outAvailHrs').textContent(),/49/);
   assert.match(await page.locator('#capacityDetail').textContent(),/\+7/);
   await page.locator('[data-preset="8"]').click();
+  assert.equal(await page.locator('#simStatusTitle').textContent(),'Резерв');
   assert.equal(await page.locator('#gaugePct').textContent(),'86%');
   assert.equal(await page.locator('#outHeadcount').textContent(),'12 / 15');
   await page.locator('[data-preset="7"]').click();
@@ -87,6 +90,13 @@ await check('workforce flow covers calculations, a manager delta, overload, rese
   assert.equal(await page.locator('#reserveRange').inputValue(),'20');
   assert.equal(await page.locator('#gaugePct').textContent(),'98%');
   assert.equal(await page.locator('#outHeadcount').textContent(),'10 / 12');
+  await page.fill('#reqHoursInput','2.1');await page.fill('#hrsPerMgrInput','0.7');
+  assert.deepEqual(await page.locator('.preset-btn').evaluateAll(nodes=>nodes.map(node=>Number(node.dataset.preset))),[2,3,4]);
+  await page.locator('[data-preset="3"]').click();
+  assert.equal(await page.locator('#simStatusTitle').textContent(),'Баланс');
+  assert.equal(await page.locator('#outBalance').textContent(),'+0 ч');
+  assert.equal(await page.locator('#gaugeArc').getAttribute('stroke'),'var(--royal)');
+  await page.locator('#simResetBtn').click();
 });
 await check('methodology and recommendation dialogs trap focus and restore it',async()=>{
   await page.locator('#openMethodologySim').click();

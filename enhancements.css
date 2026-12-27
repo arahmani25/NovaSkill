@@ -17,6 +17,16 @@ section{scroll-margin-top:24px}
 .micro-periods button[aria-pressed="true"]{background:var(--info-bg);color:var(--info-ink)}
 .growth-note{font-size:12px;color:var(--ink-secondary);margin-top:5px}
 .mgmt-badge{border:0;font-family:inherit;cursor:pointer;min-height:28px;text-align:left}
+/* Juice recommendation component, bound to the existing dashboard theme. */
+.exec-rec{background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius-card);padding:18px 20px;display:flex;align-items:flex-start;gap:14px;position:relative;transition:border-color 150ms ease,background-color 150ms ease;margin-top:20px}
+.exec-rec-icon{width:36px;height:36px;border-radius:10px;background:var(--bg-panel);border:1px solid var(--border);color:var(--info-ink);display:grid;place-items:center;flex-shrink:0;margin-top:1px}
+.exec-rec-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.exec-rec-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.exec-rec-eyebrow{font-size:12px;font-weight:600;color:var(--info-ink);letter-spacing:.01em}
+.exec-rec-badge{font-size:11px;font-weight:500;color:var(--ink-secondary);background:var(--bg-panel);border:1px solid var(--border);padding:2px 8px;border-radius:999px}
+.exec-rec-main{margin:0;font-size:15px;line-height:1.45;font-weight:600;color:var(--ink-primary);letter-spacing:-.15px;max-width:92ch}
+.exec-rec-support{margin:0;font-size:13px;line-height:1.48;font-weight:400;color:var(--ink-secondary);max-width:92ch}
+.preset-btn:disabled{opacity:.5;cursor:not-allowed}
 .funnel-svg-wrap{overflow:visible}
 .funnel-stage rect{transition:opacity 180ms ease}
 .funnel-stage:focus{outline:none}
@@ -45,6 +55,7 @@ section{scroll-margin-top:24px}
 #gradHotMicro stop:first-child{stop-color:var(--cyan)}
 #gradHotMicro stop:last-child{stop-color:var(--lavender)}
 .sim-metric-val,.kpi-value{font-variant-numeric:tabular-nums}
+[data-theme="light"] .sim-metric-val.warn{color:#B42318}
 @media(min-width:1181px){.ops-grid{align-items:start}.sla-list{gap:20px}.note-box{line-height:1.6}}
 @media(min-width:861px){
  .kpi-micro{padding-top:8px}.kpi-micro>svg{height:42px}
@@ -52,6 +63,8 @@ section{scroll-margin-top:24px}
  .kpi-card{padding:18px 22px}.kpi-top{min-height:28px}
 }
 @media(max-width:860px){
+ .exec-rec{padding:14px 15px;flex-direction:column;gap:10px}
+ .exec-rec-main{font-size:14px}
  .topbar{padding:12px 18px;gap:10px;flex-wrap:nowrap;min-height:76px}
  .brand-group{flex-wrap:wrap;gap:5px 8px;max-width:175px}
  .brand-group>svg{width:20px;height:20px}

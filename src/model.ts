@@ -46,22 +46,30 @@ export function growth(current:number,previous:number|null):number|null{return p
 export function funnelValues(f:Funnel):number[]{return [f.initial,f.conversationStarted,f.orderOrDeposit,f.fullyPaidWithin14Days];}
 export function funnelMetrics(f:Funnel){const stages=funnelValues(f);return stages.map((value,i)=>({value,drop:i?stages[i-1]!-value:0,conversion:i?(stages[i-1]===0?null:value/stages[i-1]!*100):100}));}
 export interface CapacityInputs {managers:number;reserve:number;required:number|null;hoursPerManager:number|null;daysPerEmployee:number|null;operatingDays:number}
+function minimumShiftSize(required:number,hoursPerManager:number){
+  const ratio=required/hoursPerManager;
+  // Decimal-hour inputs can divide to an integer plus floating-point noise.
+  return Math.max(1,Math.ceil(ratio-Number.EPSILON*ratio));
+}
 export function calculateCapacity(v:CapacityInputs){
   const {managers,reserve,required,hoursPerManager,daysPerEmployee,operatingDays}=v;
   if(!Number.isInteger(managers)||managers<1||managers>100||!Number.isFinite(reserve)||reserve<0||reserve>100)return null;
   if(required===null||hoursPerManager===null||daysPerEmployee===null)return null;
   if(![required,hoursPerManager,daysPerEmployee,operatingDays].every(x=>Number.isFinite(x)&&x>0))return null;
   if(hoursPerManager>24||!Number.isInteger(daysPerEmployee)||!Number.isInteger(operatingDays)||daysPerEmployee>7||operatingDays>7)return null;
-  const minimumShift=Math.ceil(required/hoursPerManager);
+  const minimumShift=minimumShiftSize(required,hoursPerManager);
   const available=managers*hoursPerManager;
+  const difference=available-required;
+  const surplus=Math.abs(difference)<=Number.EPSILON*Math.max(available,required)*2?0:difference;
   const base=Math.ceil(managers*operatingDays/daysPerEmployee);
   // Apply reserve to the already rounded integer base; avoid a floating-point extra employee.
   const total=Math.ceil(base*(100+reserve)/100);
-  return {minimumShift,available,required,surplus:available-required,utilization:required/available*100,base,reserveCount:total-base,total,oneManagerCapacity:hoursPerManager,managersNeeded:Math.max(0,minimumShift-managers)};
+  const status:'deficit'|'balance'|'reserve'=managers<minimumShift?'deficit':managers===minimumShift?'balance':'reserve';
+  return {status,minimumShift,available,required,surplus,utilization:required/available*100,base,reserveCount:total-base,total,oneManagerCapacity:hoursPerManager,managersNeeded:Math.max(0,minimumShift-managers)};
 }
 export function createAnalytics(data:BusinessDataset){
   const p=data.provided, s=p.staffingInputs;
-  const defaults:CapacityInputs={managers:Math.ceil(s.estimatedProductiveHoursRequiredPerDay/s.estimatedProductiveHoursPerManagerShift),reserve:data.scenarioAssumptions.defaultReservePct,required:s.estimatedProductiveHoursRequiredPerDay,hoursPerManager:s.estimatedProductiveHoursPerManagerShift,daysPerEmployee:s.workingDaysPerEmployeePerWeek,operatingDays:p.demand.operatingDaysPerWeek};
+  const defaults:CapacityInputs={managers:minimumShiftSize(s.estimatedProductiveHoursRequiredPerDay,s.estimatedProductiveHoursPerManagerShift),reserve:data.scenarioAssumptions.defaultReservePct,required:s.estimatedProductiveHoursRequiredPerDay,hoursPerManager:s.estimatedProductiveHoursPerManagerShift,daysPerEmployee:s.workingDaysPerEmployeePerWeek,operatingDays:p.demand.operatingDaysPerWeek};
   const baseline=calculateCapacity(defaults);if(!baseline)throw new Error('Invalid staffing defaults');
   const monthly=[...p.monthlyDailyAverages].sort((a,b)=>a.month.localeCompare(b.month));
   const months=monthly.map((m,i)=>({id:m.month,warm:m.newWarmContacts,hot:m.hotLeads,warmGrowth:growth(m.newWarmContacts,monthly[i-1]?.newWarmContacts??null),hotGrowth:growth(m.hotLeads,monthly[i-1]?.hotLeads??null)}));

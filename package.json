@@ -13,6 +13,7 @@
     "preview": "node scripts/serve.mjs dist",
     "test": "node --test tests/model.test.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:submission": "node tests/submission.mjs",
     "test:accessibility": "node tests/accessibility.mjs",
     "test:visual": "node tests/capture.mjs final"
   },
